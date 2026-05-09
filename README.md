@@ -45,7 +45,7 @@ mvn clean package
 mvn spring-boot:run
 
 # Или напрямую JAR
-java -jar target/multitool-backend-1.0-SNAPSHOT.jar
+java -jar target/multitool-backend-1.1-SNAPSHOT.jar
 ```
 
 Сервер запустится на `http://localhost:8080`

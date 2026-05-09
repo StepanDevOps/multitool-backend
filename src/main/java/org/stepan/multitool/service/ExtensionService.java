@@ -90,7 +90,7 @@ public class ExtensionService {
                 .orElseThrow(() -> new ResourceNotFoundException("Extension not found"));
 
         ExtensionVersion extensionVersion = ExtensionVersion.builder()
-                .extensionId(extensionId)
+                .extension(extension) // Передаем объект сущности
                 .versionNumber(version)
                 .releaseNotes(releaseNotes)
                 .releasedAt(LocalDateTime.now())
@@ -100,7 +100,6 @@ public class ExtensionService {
 
         extensionVersion = extensionVersionRepository.save(extensionVersion);
 
-        // Update extension version
         extension.setVersion(version);
         extensionRepository.save(extension);
 
@@ -151,15 +150,17 @@ public class ExtensionService {
     }
 
     private ExtensionVersionDto mapExtensionVersionToDto(ExtensionVersion version) {
+        Long extId = version.getExtension().getId(); // Доступ через объект связи
+
         return ExtensionVersionDto.builder()
                 .id(version.getId())
-                .extensionId(version.getExtensionId())
+                .extensionId(extId)
                 .version(version.getVersionNumber())
                 .releaseNotes(version.getReleaseNotes())
                 .releasedAt(version.getReleasedAt())
                 .fileSize(version.getFileSize())
                 .sha256(version.getSha256())
-                .downloadUrl("/api/v1/extensions/" + version.getExtensionId() + "/download?version=" + version.getVersionNumber())
+                .downloadUrl("/api/v1/extensions/" + extId + "/download?version=" + version.getVersionNumber())
                 .build();
     }
 

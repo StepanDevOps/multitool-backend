@@ -21,12 +21,6 @@ public class Rating {
     private Long id;
 
     @Column(nullable = false)
-    private Long userId;
-
-    @Column(nullable = false)
-    private Long extensionId;
-
-    @Column(nullable = false)
     private Integer rating;
 
     @Column(columnDefinition = "TEXT")

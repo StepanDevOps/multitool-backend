@@ -138,7 +138,7 @@ sudo chown $USER /var/lib/multitool/extensions
 ```bash
 mvn clean package
 mvn spring-boot:run
-# Или: java -jar target/multitool-backend-1.0-SNAPSHOT.jar
+# Или: java -jar target/multitool-backend-1.1-SNAPSHOT.jar
 ```
 
 ✅ Сервер запущен на **http://localhost:8080**

@@ -94,10 +94,10 @@ mvn clean package
 mvn spring-boot:run
 
 # Способ 2: Напрямую через JAR
-java -jar target/multitool-backend-1.0-SNAPSHOT.jar
+java -jar target/multitool-backend-1.1-SNAPSHOT.jar
 
 # Способ 3: С кастомным портом
-java -jar target/multitool-backend-1.0-SNAPSHOT.jar --server.port=9090
+java -jar target/multitool-backend-1.1-SNAPSHOT.jar --server.port=9090
 ```
 
 **Ожидаемый вывод:**
@@ -262,7 +262,7 @@ export DB_PASSWORD=securepassword123
 export JWT_SECRET=verylongrandomsecretkey256bits...
 export UPLOAD_DIR=/mnt/extensions
 
-java -jar target/multitool-backend-1.0-SNAPSHOT.jar \
+java -jar target/multitool-backend-1.1-SNAPSHOT.jar \
   --spring.datasource.url=$DB_URL \
   --spring.datasource.username=$DB_USER \
   --spring.datasource.password=$DB_PASSWORD \

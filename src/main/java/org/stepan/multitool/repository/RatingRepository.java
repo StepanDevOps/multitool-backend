@@ -10,10 +10,10 @@ import java.util.Optional;
 @Repository
 public interface RatingRepository extends JpaRepository<Rating, Long> {
 
-    List<Rating> findByExtensionId(Long extensionId);
+    List<Rating> findByExtension_Id(Long extensionId);
 
-    Optional<Rating> findByUserIdAndExtensionId(Long userId, Long extensionId);
+    Optional<Rating> findByUser_IdAndExtension_Id(Long userId, Long extensionId);
 
-    boolean existsByUserIdAndExtensionId(Long userId, Long extensionId);
+    boolean existsByUser_IdAndExtension_Id(Long userId, Long extensionId);
 }
 

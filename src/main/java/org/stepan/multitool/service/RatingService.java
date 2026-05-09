@@ -9,6 +9,7 @@ import org.stepan.multitool.model.entity.Extension;
 import org.stepan.multitool.model.entity.Rating;
 import org.stepan.multitool.repository.ExtensionRepository;
 import org.stepan.multitool.repository.RatingRepository;
+import org.stepan.multitool.repository.UserRepository;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -19,10 +20,12 @@ public class RatingService {
 
     private final RatingRepository ratingRepository;
     private final ExtensionRepository extensionRepository;
+    private final UserRepository userRepository; // НОВАЯ ЗАВИСИМОСТЬ
 
-    public RatingService(RatingRepository ratingRepository, ExtensionRepository extensionRepository) {
+    public RatingService(RatingRepository ratingRepository, ExtensionRepository extensionRepository, UserRepository userRepository) {
         this.ratingRepository = ratingRepository;
         this.extensionRepository = extensionRepository;
+        this.userRepository = userRepository;
     }
 
     public RatingDto submitRating(Long userId, Long extensionId, Integer rating, String review) {
@@ -36,13 +39,13 @@ public class RatingService {
                 .orElseThrow(() -> new ResourceNotFoundException("Extension not found"));
 
         // Check if already rated
-        if (ratingRepository.existsByUserIdAndExtensionId(userId, extensionId)) {
+        if (ratingRepository.existsByUser_IdAndExtension_Id(userId, extensionId)) {
             throw new ValidationException("You have already rated this extension");
         }
 
         Rating ratingEntity = Rating.builder()
-                .userId(userId)
-                .extensionId(extensionId)
+                .user(userRepository.getReferenceById(userId)) // ЗАМЕНА: вместо .userId(userId)
+                .extension(extension)
                 .rating(rating)
                 .review(review)
                 .build();
@@ -60,7 +63,7 @@ public class RatingService {
         extensionRepository.findById(extensionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Extension not found"));
 
-        return ratingRepository.findByExtensionId(extensionId).stream()
+        return ratingRepository.findByExtension_Id(extensionId).stream()
                 .map(this::mapToDto)
                 .collect(Collectors.toList());
     }
@@ -69,7 +72,7 @@ public class RatingService {
         Extension extension = extensionRepository.findById(extensionId).orElse(null);
         if (extension == null) return;
 
-        List<Rating> ratings = ratingRepository.findByExtensionId(extensionId);
+        List<Rating> ratings = ratingRepository.findByExtension_Id(extensionId);
         if (ratings.isEmpty()) {
             extension.setRating(0.0f);
         } else {
@@ -85,8 +88,8 @@ public class RatingService {
     private RatingDto mapToDto(Rating rating) {
         return RatingDto.builder()
                 .id(rating.getId())
-                .userId(rating.getUserId())
-                .extensionId(rating.getExtensionId())
+                .userId(rating.getUser().getId())
+                .extensionId(rating.getExtension().getId())
                 .rating(rating.getRating())
                 .review(rating.getReview())
                 .createdAt(rating.getCreatedAt())

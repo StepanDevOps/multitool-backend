@@ -21,9 +21,6 @@ public class ExtensionVersion {
     private Long id;
 
     @Column(nullable = false)
-    private Long extensionId;
-
-    @Column(nullable = false)
     private String versionNumber;
 
     @Column(nullable = false, columnDefinition = "TEXT")
