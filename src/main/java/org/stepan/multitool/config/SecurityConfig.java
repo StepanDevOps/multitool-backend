@@ -39,12 +39,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/categories").permitAll()
                         // Protected endpoints
                         .requestMatchers(HttpMethod.POST, "/api/v1/extensions").authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/extensions/*").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/extensions/*/versions").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/users/*/installed-extensions").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/users/*/installed-extensions").authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/users/*/installed-extensions/**").authenticated()
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/users/*/installed-extensions/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/extensions/*/ratings").authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/extensions/*/ratings/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/extensions/*/ratings/**").authenticated()
                         // All other requests are denied
                         .anyRequest().denyAll()
                 )

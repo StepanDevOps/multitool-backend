@@ -85,6 +85,29 @@ public class ExtensionController {
         }
     }
 
+    @PatchMapping("/{id}")
+    public ResponseEntity<?> updateExtension(
+            Authentication authentication,
+            @PathVariable Long id,
+            @RequestBody Map<String, Object> request) {
+        try {
+            Long userId = (Long) authentication.getPrincipal();
+
+            String name = (String) request.get("name");
+            String shortDescription = (String) request.get("shortDescription");
+            String detailedDescription = (String) request.get("detailedDescription");
+            @SuppressWarnings("unchecked")
+            java.util.List<String> categories = (java.util.List<String>) request.get("categories");
+
+            ExtensionDto updated = extensionService.updateExtension(userId, id, name, shortDescription, detailedDescription, categories);
+            return ResponseEntity.ok(updated);
+        } catch (ValidationException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+        }
+    }
+
     @GetMapping("/{id}/meta")
     public ResponseEntity<?> getExtensionMeta(@PathVariable Long id) {
         try {

@@ -57,5 +57,41 @@ public class RatingController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
         }
     }
+
+    @PatchMapping("/{ratingId}")
+    public ResponseEntity<?> updateRating(
+            Authentication authentication,
+            @PathVariable Long extensionId,
+            @PathVariable Long ratingId,
+            @RequestBody Map<String, Object> request) {
+        Long userId = (Long) authentication.getPrincipal();
+        try {
+            Integer rating = (Integer) request.get("rating");
+            String review = (String) request.get("review");
+
+            RatingDto updated = ratingService.updateRating(userId, extensionId, ratingId, rating, review);
+            return ResponseEntity.ok(updated);
+        } catch (ValidationException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{ratingId}")
+    public ResponseEntity<?> deleteRating(
+            Authentication authentication,
+            @PathVariable Long extensionId,
+            @PathVariable Long ratingId) {
+        Long userId = (Long) authentication.getPrincipal();
+        try {
+            ratingService.deleteRating(userId, extensionId, ratingId);
+            return ResponseEntity.noContent().build();
+        } catch (ValidationException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", e.getMessage()));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+        }
+    }
 }
 

@@ -68,6 +68,51 @@ public class RatingService {
                 .collect(Collectors.toList());
     }
 
+    public RatingDto updateRating(Long userId, Long extensionId, Long ratingId, Integer newRating, String newReview) {
+        Rating ratingEntity = ratingRepository.findById(ratingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Rating not found"));
+
+        if (ratingEntity.getExtension() == null || !ratingEntity.getExtension().getId().equals(extensionId)) {
+            throw new ResourceNotFoundException("Rating not found for this extension");
+        }
+
+        if (ratingEntity.getUser() == null || !ratingEntity.getUser().getId().equals(userId)) {
+            throw new ValidationException("You can edit only your own rating");
+        }
+
+        if (newRating != null) {
+            if (newRating < 1 || newRating > 5) {
+                throw new ValidationException("Rating must be between 1 and 5");
+            }
+            ratingEntity.setRating(newRating);
+        }
+        if (newReview != null) {
+            ratingEntity.setReview(newReview);
+        }
+
+        ratingEntity = ratingRepository.save(ratingEntity);
+        updateExtensionRating(extensionId);
+        log.info("Rating updated: {} by user {}", ratingId, userId);
+        return mapToDto(ratingEntity);
+    }
+
+    public void deleteRating(Long userId, Long extensionId, Long ratingId) {
+        Rating ratingEntity = ratingRepository.findById(ratingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Rating not found"));
+
+        if (ratingEntity.getExtension() == null || !ratingEntity.getExtension().getId().equals(extensionId)) {
+            throw new ResourceNotFoundException("Rating not found for this extension");
+        }
+
+        if (ratingEntity.getUser() == null || !ratingEntity.getUser().getId().equals(userId)) {
+            throw new ValidationException("You can delete only your own rating");
+        }
+
+        ratingRepository.delete(ratingEntity);
+        updateExtensionRating(extensionId);
+        log.info("Rating deleted: {} by user {}", ratingId, userId);
+    }
+
     private void updateExtensionRating(Long extensionId) {
         Extension extension = extensionRepository.findById(extensionId).orElse(null);
         if (extension == null) return;
